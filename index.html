@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byg din egen levende app · GenUI cookbook</title>
+  <link rel="canonical" href="https://some-os.stefanrosenlund.dk/cookbook/genui/">
+  <meta name="description" content="En kort dansk cookbook: Byg en Levende formue-POC med Codex og CopilotKit. Fem trin, konkrete prompts og en chat, der ved, hvad du klikker på.">
+  <meta property="og:title" content="Byg din egen levende app · GenUI cookbook">
+  <meta property="og:description" content="Fem trin fra en tom mappe til en formue-POC, hvor klik og chat hænger sammen. Kun fiktive demodata.">
+  <meta name="theme-color" content="#10140f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310140f'/%3E%3Cpath d='M7 8h8v8H7zm10 0h8v8h-8zM7 18h8v6H7z' fill='%23c9ddb7'/%3E%3Cpath d='M18 19h7v6l-3-2h-4z' fill='%23c9ddb7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Spring til indhold</a>
+  <aside class="sidebar" aria-label="Cookbook-navigation">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">LF</span><span>Levende<br><em>formue</em></span></a>
+    <p class="sidebar-caption">GenUI + CopilotKit<br>Cookbook · Stefan Rosenlund</p>
+    <nav>
+      <a class="nav-primary" href="#main">Begynderguide</a>
+      <a href="#brug">Det skal du bruge</a>
+      <a href="#trin-1">1. Åbn en projektmappe</a>
+      <a href="#trin-2">2. Byg selve appen</a>
+      <a href="#trin-3">3. Kobl chatten på</a>
+      <a href="#trin-4">4. Forbind prompt og klik</a>
+      <a href="#trin-5">5. Prøv det af</a>
+      <a href="#videre">Byg videre · valgfrit</a>
+    </nav>
+    <button id="theme-toggle" class="button theme-toggle" type="button">Lyst tema</button>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="guide">
+      <header class="intro">
+        <p class="eyebrow">BEGYNDERGUIDE · GENUI</p>
+        <h1>Byg din egen levende app.</h1>
+        <p>Du klikker på en investering. Så spørger du: <em>"Hvor rentefølsom er den?"</em> Chatten ved allerede, hvilken du mener. Det er dét, vi bygger her.</p>
+        <p>Fem trin. Du kopierer prompts ind i Codex, som skriver koden. Vi bruger "Levende formue" som case og bygger en ny POC fra en tom mappe.</p>
+        <div class="actions"><a class="button primary" href="https://genui-app-orpin.vercel.app/" target="_blank" rel="noopener">Se "Levende formue"</a><a class="button" href="#trin-1">Start med trin 1</a></div>
+      </header>
+
+      <section class="panel" aria-labelledby="ideen">
+        <h2 id="ideen">Hvad er det, vi vil afprøve?</h2>
+        <p>Stefan Rosenlund og Jesper Hvejsel har brugt Dreamers Collective som case: en interaktiv formuerapportering, hvor familierne selv kan undersøge deres investeringer.</p>
+        <p>Pointen er interaktionen. Du kan klikke i appen eller spørge chatten. Begge arbejder med de samme data og den samme valgte investering. Graferne ligger i dashboardet; chatten behøver ikke tegne dem for dig.</p>
+      </section>
+
+      <section class="panel" id="brug" aria-labelledby="krav">
+        <h2 id="krav">Det skal du bruge</h2>
+        <ul>
+          <li>En computer med <a href="https://learn.chatgpt.com/docs/quickstart" target="_blank" rel="noopener">ChatGPT Desktop / Codex</a> og adgang til lokale projektmapper.</li>
+          <li>En tom mappe, fx <code>levende-formue</code>.</li>
+          <li>Node.js og npm. Bed Codex tjekke, om de er installeret.</li>
+          <li>En modeludbyders API-nøgle til chatten i trin 3. Modelkald kan koste penge; dit chat-abonnement er ikke i sig selv en API-nøgle.</li>
+        </ul>
+        <p class="note">Start med demodata. Du skal hverken koble din bank på eller dele dine egne investeringer.</p>
+      </section>
+
+      <section class="panel step" id="trin-1" aria-labelledby="step1-title">
+        <span class="number" aria-hidden="true">1</span><div class="step-body">
+          <h2 id="step1-title">Åbn en projektmappe</h2>
+          <p>Opret mappen på din computer. Åbn den som et lokalt projekt i Codex, og start en ny chat. Send denne prompt først:</p>
+          <div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-1" type="button" aria-label="Kopiér prompt til trin 1">Kopiér</button></div><pre><code id="prompt-1">Jeg vil bygge en lokal POC og er ikke udvikler.
+Bekræft, hvilken projektmappe du arbejder i. Tjek Node.js og npm.
+Ret ingen eksisterende filer. Hvis noget mangler, forklar det kort,
+og hjælp mig med installation fra den officielle kilde.</code></pre></div>
+          <p class="done">Færdig når Codex arbejder i den rigtige mappe, og Node.js/npm virker.</p>
+        </div>
+      </section>
+
+      <section class="panel step" id="trin-2" aria-labelledby="step2-title">
+        <span class="number" aria-hidden="true">2</span><div class="step-body">
+          <h2 id="step2-title">Byg selve appen</h2>
+          <p>Først skal appen virke uden AI: overblik, beholdninger og et detaljekort, der åbner, når du klikker.</p>
+          <div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-2" type="button" aria-label="Kopiér prompt til trin 2">Kopiér</button></div><pre><code id="prompt-2">Byg "Levende formue" med Next.js, React og TypeScript i denne mappe.
+Brug kun fiktive demodata. Ingen bankforbindelser eller modelkald endnu.
+
+Formue: 250 mio. kr. Aktier 95, obligationer 55, ejendomme 45,
+private equity 35 og startups 20 mio. kr. Beholdningerne skal stemme
+med totalerne. Giv hver investering et stabilt id.
+
+Lav en udviklingsgraf, en fordeling, en filtrerbar beholdningstabel
+og et detaljekort. Et klik på en række vælger investeringen og
+åbner dens detaljer. Gem valget ét sted: selectedHoldingId.
+
+Medtag "Realkredit 4 % 2056 (fiktiv)": værdi 15 mio. kr.,
+afkast i år 2,8 %, effektiv rente 3,9 %, modificeret varighed 5,1 år.
+Vis tydeligt "Fiktive demodata — ikke investeringsrådgivning".
+
+Start appen lokalt, tjek totalerne og klikforløbet, og giv mig linket.</code></pre></div>
+          <p class="done">Færdig når du kan filtrere på obligationer og åbne Realkredit 4 % 2056.</p>
+        </div>
+      </section>
+
+      <section class="panel step" id="trin-3" aria-labelledby="step3-title">
+        <span class="number" aria-hidden="true">3</span><div class="step-body">
+          <h2 id="step3-title">Kobl chatten på</h2>
+          <p>Nu skal chatten kende dit valg. CopilotKit får den valgte investering og de relevante tal fra appen — ikke fra noget, du selv skal skrive ind igen.</p>
+          <div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-3" type="button" aria-label="Kopiér prompt til trin 3">Kopiér</button></div><pre><code id="prompt-3">Læs først den aktuelle CopilotKit-opskrift:
+https://docs.copilotkit.ai/quickstart
+https://docs.copilotkit.ai/reference/hooks/useAgentContext
+
+Tilføj en dansk chat i højre side med CopilotKit v2.
+Brug den officielle runtime-opsætning på serveren.
+Del selectedHoldingId, den valgte investerings data og det aktive
+filter som dynamisk kontekst med useAgentContext.
+Konteksten skal opdateres, når jeg klikker på en anden investering.
+
+Agenten skal svare ud fra appens data og sige til, hvis et felt mangler.
+Giv mig navnene på de nødvendige miljøvariabler. API-nøglen sætter
+jeg selv i en lokal miljøfil; den må ikke i chatten, browserkoden eller Git.
+Fastlås de fungerende pakkeversioner. Vis en tydelig fejl, hvis
+modeladgangen mangler — ikke et opdigtet "live AI-svar".</code></pre></div>
+          <p class="done">Færdig når du kan vælge en investering og spørge "Hvad kigger jeg på?" uden at skrive dens navn.</p>
+          <p class="note">Kontekst er ikke en garanti for korrekte svar. Sammenhold svaret med detaljekortet.</p>
+        </div>
+      </section>
+
+      <section class="panel step" id="trin-4" aria-labelledby="step4-title">
+        <span class="number" aria-hidden="true">4</span><div class="step-body">
+          <h2 id="step4-title">Forbind prompt og klik</h2>
+          <p>"Vis obligationerne" og et klik på filteret skal ændre det samme udvalg. Ikke hver sin kopi.</p>
+          <div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-4" type="button" aria-label="Kopiér prompt til trin 4">Kopiér</button></div><pre><code id="prompt-4">Læs https://docs.copilotkit.ai/reference/hooks/useFrontendTool.
+
+Lav fælles funktioner til filterHoldings(assetClass),
+selectHolding(id) og getHoldingDetails(id).
+Både UI-klik og agent-tools skal bruge de samme funktioner og state.
+Eksponér handlingerne med useFrontendTool i CopilotKit v2.
+Valider input. Ukendte id'er skal give en fejl, ikke en ny investering.
+
+Test "Vis obligationerne" og "Åbn Realkredit 4 % 2056" i chatten.
+Filtrering, valgt række og detaljekort skal følge med.
+Hvis jeg vælger noget nyt under et modelkald, må et gammelt svar
+ikke fremstå som et svar om den nye investering.</code></pre></div>
+          <p class="done">Færdig når prompt og klik lander på samme filter og detaljekort.</p>
+        </div>
+      </section>
+
+      <section class="panel step" id="trin-5" aria-labelledby="step5-title">
+        <span class="number" aria-hidden="true">5</span><div class="step-body">
+          <h2 id="step5-title">Prøv det af</h2>
+          <p>Brug appen, ikke kun Codex’ besked om, at den virker.</p>
+          <ol class="checks">
+            <li>Vælg <strong>Realkredit 4 % 2056</strong>. Spørg: <strong>"Hvor rentefølsom er den?"</strong> Svaret skal bruge den valgte obligations data. Med modificeret varighed 5,1 er det simple estimat cirka 5,1 % kursfald ved en rentestigning på ét procentpoint — ikke en præcis prognose.</li>
+            <li>Klik på en <strong>startup</strong>. Spørg: <strong>"Hvad kigger jeg på nu?"</strong> Chatten skal beskrive startup’en, ikke obligationen.</li>
+            <li>Skriv <strong>"Vis obligationerne"</strong>. Appens filter skal skifte. Spørg om et tal, der ikke findes: Chatten skal sige, at det mangler.</li>
+          </ol>
+          <p class="done">Nu har du afprøvet begge veje: klik giver chatten kontekst, og et prompt kan styre appen.</p>
+          <details><summary>Hvis noget ikke virker</summary><div class="detail-body"><p>Kopiér fejlteksten og fortæl Codex, hvilket trin du nåede til. Del aldrig API-nøglen.</p><div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-fejl" type="button" aria-label="Kopiér fejlfindingsprompt">Kopiér</button></div><pre><code id="prompt-fejl">Dette trin virker ikke: [trin og det, jeg gjorde].
+Fejlen er: [fejltekst uden secrets].
+Find årsagen i det eksisterende projekt. Ret kun det nødvendige,
+og test det samme klik-/chatforløb igen. Behold resten af appen.</code></pre></div></div></details>
+        </div>
+      </section>
+
+      <section class="panel" id="videre" aria-labelledby="videre-title">
+        <h2 id="videre-title">Byg videre <span class="tag">VALGFRIT</span></h2>
+        <details><summary>Brug din egen case</summary><div class="detail-body"><p>Det behøver ikke handle om formue. Start med én kundesag, én lagerbeholdning eller ét projekt.</p><div class="prompt"><div class="prompt-bar"><span>Prompt til Codex</span><button class="button copy" data-copy="prompt-case" type="button" aria-label="Kopiér prompt til egen case">Kopiér</button></div><pre><code id="prompt-case">Tilpas appen til [mit område]. Brug stadig fiktive data.
+Mit flow er: Jeg vælger [et objekt] og spørger [et konkret spørgsmål].
+Behold fælles state og funktioner for klik og agent-tools.
+Byg og test det ene flow, før du tilføjer flere funktioner.</code></pre></div></div></details>
+        <details><summary>Claude eller ChatGPT som endnu en vej ind</summary><div class="detail-body"><p>Det er næste trin, ikke noget webapp-chatten automatisk giver dig. En ekstern chat skal have sin egen sikre forbindelse til de samme data og funktioner, fx via MCP.</p><p>Start med læseadgang, login og kontrol af, hvilke data brugeren må se. UI-handlinger fra <code>useFrontendTool</code> kan ikke bare flyttes til en ekstern chat uden en serverdel.</p><p><a href="https://developers.openai.com/plugins/build/app-quickstart" target="_blank" rel="noopener">Læs OpenAI’s MCP- og UI-quickstart</a>. Denne cookbook stopper ved den lokale webapp; ekstern integration skal bygges og testes særskilt.</p></div></details>
+      </section>
+
+      <section class="panel safety" aria-labelledby="safety-title">
+        <h2 id="safety-title">Pas på dine data</h2>
+        <p>Brug demodata hele vejen. API-nøgler bliver på serveren. Når du kobler en model på, kan den få den kontekst, du deler — en lokal app betyder ikke, at alt bliver på din computer.</p>
+        <p>Rigtig formuedata kræver adgangskontrol og en afklaring af, hvad der må sendes til modeludbyderen. Denne POC er ikke et færdigt formueforvaltningssystem.</p>
+      </section>
+
+      <footer>
+        <p>Samme guideformat som <a href="https://srosenlund.github.io/personal-finance-dashboard/start/" target="_blank" rel="noopener">Personal Finance Dashboard</a>. Opskriften her er til en ny GenUI-POC — ikke en download af den oprindelige demos kildekode.</p>
+        <p>Teknisk grundlag: <a href="https://docs.copilotkit.ai/quickstart" target="_blank" rel="noopener">CopilotKit Quickstart</a> · <a href="https://docs.copilotkit.ai/reference/hooks/useAgentContext" target="_blank" rel="noopener">Agent context</a> · <a href="https://docs.copilotkit.ai/reference/hooks/useFrontendTool" target="_blank" rel="noopener">Frontend tools</a></p>
+      </footer>
+    </div>
+  </main>
+  <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
+  <script src="guide.js"></script>
+</body>
+</html>
